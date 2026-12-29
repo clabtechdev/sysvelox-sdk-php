@@ -96,10 +96,14 @@ final class HttpClient
             $decoded = is_array($decoded) ? $decoded : [];
 
             if ($statusCode >= 400) {
+                // O corpo de erro da API vem como {"error": {"code", "message", "field"?}}
+                // (objeto aninhado, não string solta) — ver ApiError::toResponseBody() na API.
+                $erro = is_array($decoded['error'] ?? null) ? $decoded['error'] : [];
+
                 throw new ApiException(
-                    $decoded['message'] ?? ('Erro HTTP ' . $statusCode),
+                    $erro['message'] ?? ('Erro HTTP ' . $statusCode),
                     $statusCode,
-                    $decoded['error'] ?? $decoded['code'] ?? null,
+                    $erro['code'] ?? null,
                     $decoded,
                 );
             }
